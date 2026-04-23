@@ -1,0 +1,518 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .rf-wrap {
+    font-family: 'DM Sans', sans-serif;
+    max-width: 560px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  .rf-header {
+    margin-bottom: 2rem;
+  }
+
+  .rf-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .rf-header p {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+  }
+
+  .rf-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+  }
+
+  .rf-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .rf-field {
+    margin-bottom: 1.2rem;
+    position: relative;
+  }
+
+  .rf-field.full { grid-column: 1 / -1; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  label .req { color: #E24B4A; margin-left: 2px; }
+
+  input, select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+  }
+
+  input:focus, select:focus {
+    border-color: #378ADD;
+    box-shadow: 0 0 0 3px rgba(55, 138, 221, 0.15);
+  }
+
+  input.error, select.error {
+    border-color: #E24B4A;
+    box-shadow: 0 0 0 3px rgba(226, 75, 74, 0.12);
+  }
+
+  input.valid {
+    border-color: #639922;
+    box-shadow: 0 0 0 3px rgba(99, 153, 34, 0.12);
+  }
+
+  .err-msg {
+    font-size: 12px;
+    color: #E24B4A;
+    margin-top: 5px;
+    display: none;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .err-msg.show { display: flex; }
+
+  .rf-strength {
+    margin-top: 8px;
+    display: none;
+  }
+
+  .rf-strength.show { display: block; }
+
+  .strength-bars {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .strength-bar {
+    height: 3px;
+    flex: 1;
+    border-radius: 2px;
+    background: var(--color-border-tertiary);
+    transition: background 0.2s;
+  }
+
+  .strength-label {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  .select-wrap { position: relative; }
+
+  .select-wrap::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 4px solid transparent;
+    border-top-color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+
+  .rf-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 1.2rem;
+  }
+
+  .rf-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 2px;
+  }
+
+  .rf-check label {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    margin: 0;
+    cursor: pointer;
+    font-weight: 400;
+  }
+
+  .rf-check label a {
+    color: #378ADD;
+    text-decoration: none;
+  }
+
+  .rf-divider {
+    border: none;
+    border-top: 0.5px solid var(--color-border-tertiary);
+    margin: 1.5rem 0;
+  }
+
+  .rf-btn {
+    width: 100%;
+    height: 44px;
+    background: var(--color-text-primary);
+    color: var(--color-background-primary);
+    border: none;
+    border-radius: var(--border-radius-md);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+
+  .rf-btn:hover { opacity: 0.85; }
+  .rf-btn:active { transform: scale(0.99); }
+
+  .rf-success {
+    display: none;
+    text-align: center;
+    padding: 2rem 1rem;
+  }
+
+  .rf-success.show { display: block; }
+
+  .rf-card.hide { display: none; }
+
+  .success-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #EAF3DE;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+  }
+
+  .success-icon svg { display: block; }
+
+  .rf-success h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--color-text-primary);
+    margin-bottom: 8px;
+  }
+
+  .rf-success p {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+
+  .rf-login {
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    margin-top: 1rem;
+  }
+
+  .rf-login a {
+    color: #378ADD;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .ic {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    display: none;
+  }
+
+  .ic.show { display: block; }
+
+  .input-wrap { position: relative; }
+</style>
+
+<div class="rf-wrap">
+  <div class="rf-header">
+    <h1>Create your account</h1>
+    <p>Fill in the details below to get started.</p>
+  </div>
+
+  <div class="rf-card" id="formCard">
+    <div class="rf-row">
+      <div class="rf-field">
+        <label for="firstName">First name <span class="req">*</span></label>
+        <div class="input-wrap">
+          <input type="text" id="firstName" placeholder="Jane" autocomplete="given-name">
+        </div>
+        <div class="err-msg" id="firstNameErr">Enter your first name</div>
+      </div>
+      <div class="rf-field">
+        <label for="lastName">Last name <span class="req">*</span></label>
+        <div class="input-wrap">
+          <input type="text" id="lastName" placeholder="Smith" autocomplete="family-name">
+        </div>
+        <div class="err-msg" id="lastNameErr">Enter your last name</div>
+      </div>
+    </div>
+
+    <div class="rf-field">
+      <label for="email">Email address <span class="req">*</span></label>
+      <div class="input-wrap">
+        <input type="email" id="email" placeholder="jane@example.com" autocomplete="email">
+      </div>
+      <div class="err-msg" id="emailErr">Enter a valid email address</div>
+    </div>
+
+    <div class="rf-field">
+      <label for="phone">Phone number</label>
+      <div class="input-wrap">
+        <input type="tel" id="phone" placeholder="+91 98765 43210" autocomplete="tel">
+      </div>
+      <div class="err-msg" id="phoneErr">Enter a valid phone number (min 7 digits)</div>
+    </div>
+
+    <div class="rf-field">
+      <label for="dob">Date of birth <span class="req">*</span></label>
+      <div class="input-wrap">
+        <input type="date" id="dob" autocomplete="bday">
+      </div>
+      <div class="err-msg" id="dobErr">You must be at least 13 years old</div>
+    </div>
+
+    <div class="rf-field">
+      <label for="gender">Gender</label>
+      <div class="select-wrap">
+        <select id="gender">
+          <option value="">Select gender</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+          <option value="nonbinary">Non-binary</option>
+          <option value="prefer_not">Prefer not to say</option>
+        </select>
+      </div>
+    </div>
+
+    <hr class="rf-divider">
+
+    <div class="rf-field">
+      <label for="password">Password <span class="req">*</span></label>
+      <div class="input-wrap">
+        <input type="password" id="password" placeholder="At least 8 characters" autocomplete="new-password">
+      </div>
+      <div class="rf-strength" id="strengthMeter">
+        <div class="strength-bars">
+          <div class="strength-bar" id="bar1"></div>
+          <div class="strength-bar" id="bar2"></div>
+          <div class="strength-bar" id="bar3"></div>
+          <div class="strength-bar" id="bar4"></div>
+        </div>
+        <span class="strength-label" id="strengthLabel">Weak</span>
+      </div>
+      <div class="err-msg" id="passwordErr">Password must be at least 8 characters</div>
+    </div>
+
+    <div class="rf-field">
+      <label for="confirmPassword">Confirm password <span class="req">*</span></label>
+      <div class="input-wrap">
+        <input type="password" id="confirmPassword" placeholder="Repeat password" autocomplete="new-password">
+      </div>
+      <div class="err-msg" id="confirmPasswordErr">Passwords do not match</div>
+    </div>
+
+    <hr class="rf-divider">
+
+    <div class="rf-check">
+      <input type="checkbox" id="terms">
+      <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a> <span class="req">*</span></label>
+    </div>
+    <div class="err-msg" id="termsErr" style="margin-top:-10px;margin-bottom:12px;">You must accept the terms to continue</div>
+
+    <div class="rf-check">
+      <input type="checkbox" id="newsletter">
+      <label for="newsletter">Send me product updates and announcements</label>
+    </div>
+
+    <button class="rf-btn" id="submitBtn" type="button">Create account</button>
+
+    <p class="rf-login">Already have an account? <a href="#">Sign in</a></p>
+  </div>
+
+  <div class="rf-success" id="successMsg">
+    <div class="success-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M6 14.5L11.5 20L22 9" stroke="#639922" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>Account created!</h2>
+    <p>Welcome aboard. Check your email to verify your account and get started.</p>
+  </div>
+</div>
+
+<script>
+  const fields = {
+    firstName: { el: document.getElementById('firstName'), err: document.getElementById('firstNameErr') },
+    lastName:  { el: document.getElementById('lastName'),  err: document.getElementById('lastNameErr')  },
+    email:     { el: document.getElementById('email'),     err: document.getElementById('emailErr')     },
+    phone:     { el: document.getElementById('phone'),     err: document.getElementById('phoneErr')     },
+    dob:       { el: document.getElementById('dob'),       err: document.getElementById('dobErr')       },
+    password:  { el: document.getElementById('password'),  err: document.getElementById('passwordErr')  },
+    confirmPassword: { el: document.getElementById('confirmPassword'), err: document.getElementById('confirmPasswordErr') },
+    terms:     { el: document.getElementById('terms'),     err: document.getElementById('termsErr')     },
+  };
+
+  function showErr(key, msg) {
+    fields[key].el.classList.add('error');
+    fields[key].el.classList.remove('valid');
+    fields[key].err.textContent = msg || fields[key].err.textContent;
+    fields[key].err.classList.add('show');
+  }
+
+  function clearErr(key, markValid) {
+    fields[key].el.classList.remove('error');
+    fields[key].err.classList.remove('show');
+    if (markValid && fields[key].el.tagName !== 'INPUT' || (fields[key].el.tagName === 'INPUT' && fields[key].el.value)) {
+      fields[key].el.classList.add('valid');
+    }
+  }
+
+  function validateEmail(v) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+  }
+
+  function validatePhone(v) {
+    if (!v.trim()) return true;
+    const digits = v.replace(/\D/g, '');
+    return digits.length >= 7 && digits.length <= 15;
+  }
+
+  function validateAge(val) {
+    if (!val) return false;
+    const today = new Date();
+    const dob = new Date(val);
+    const age = today.getFullYear() - dob.getFullYear() -
+      (today < new Date(today.getFullYear(), dob.getMonth(), dob.getDate()) ? 1 : 0);
+    return age >= 13;
+  }
+
+  function passwordStrength(pw) {
+    let score = 0;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return score;
+  }
+
+  const colors = ['#E24B4A', '#EF9F27', '#378ADD', '#639922'];
+  const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+
+  document.getElementById('password').addEventListener('input', function() {
+    const pw = this.value;
+    const meter = document.getElementById('strengthMeter');
+    if (!pw) { meter.classList.remove('show'); return; }
+    meter.classList.add('show');
+    const score = passwordStrength(pw);
+    [1,2,3,4].forEach(i => {
+      const bar = document.getElementById('bar' + i);
+      bar.style.background = i <= score ? colors[score - 1] : 'var(--color-border-tertiary)';
+    });
+    document.getElementById('strengthLabel').textContent = labels[score - 1] || 'Weak';
+    document.getElementById('strengthLabel').style.color = colors[score - 1] || colors[0];
+  });
+
+  function validateAll() {
+    let ok = true;
+
+    if (!fields.firstName.el.value.trim()) { showErr('firstName', 'Enter your first name'); ok = false; }
+    else clearErr('firstName', true);
+
+    if (!fields.lastName.el.value.trim()) { showErr('lastName', 'Enter your last name'); ok = false; }
+    else clearErr('lastName', true);
+
+    if (!validateEmail(fields.email.el.value)) { showErr('email', 'Enter a valid email address'); ok = false; }
+    else clearErr('email', true);
+
+    if (!validatePhone(fields.phone.el.value)) { showErr('phone', 'Enter a valid phone number (min 7 digits)'); ok = false; }
+    else clearErr('phone', true);
+
+    if (!validateAge(fields.dob.el.value)) { showErr('dob', 'You must be at least 13 years old'); ok = false; }
+    else clearErr('dob', true);
+
+    if (fields.password.el.value.length < 8) { showErr('password', 'Password must be at least 8 characters'); ok = false; }
+    else clearErr('password', true);
+
+    if (fields.confirmPassword.el.value !== fields.password.el.value || !fields.confirmPassword.el.value) {
+      showErr('confirmPassword', 'Passwords do not match'); ok = false;
+    } else clearErr('confirmPassword', true);
+
+    if (!fields.terms.el.checked) {
+      fields.terms.el.classList.add('error');
+      fields.terms.err.classList.add('show'); ok = false;
+    } else {
+      fields.terms.el.classList.remove('error');
+      fields.terms.err.classList.remove('show');
+    }
+
+    return ok;
+  }
+
+  Object.keys(fields).forEach(key => {
+    const el = fields[key].el;
+    el.addEventListener('blur', () => {
+      if (key === 'firstName' || key === 'lastName') {
+        if (!el.value.trim()) showErr(key); else clearErr(key, true);
+      }
+      if (key === 'email') {
+        if (!validateEmail(el.value)) showErr(key); else clearErr(key, true);
+      }
+      if (key === 'phone') {
+        if (!validatePhone(el.value)) showErr(key); else clearErr(key, true);
+      }
+      if (key === 'dob') {
+        if (!validateAge(el.value)) showErr(key); else clearErr(key, true);
+      }
+      if (key === 'password') {
+        if (el.value.length < 8) showErr(key); else clearErr(key, true);
+      }
+      if (key === 'confirmPassword') {
+        if (el.value !== fields.password.el.value || !el.value) showErr(key); else clearErr(key, true);
+      }
+    });
+    el.addEventListener('input', () => {
+      el.classList.remove('error');
+      fields[key].err.classList.remove('show');
+    });
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', function() {
+    if (validateAll()) {
+      document.getElementById('formCard').classList.add('hide');
+      document.getElementById('successMsg').classList.add('show');
+    }
+  });
+</script>

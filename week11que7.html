@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700;900&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --accent: #c0392b;
+      --accent-light: #fdecea;
+      --accent-dark: #922b21;
+      --text: #1a1a1a;
+      --text-muted: #888;
+      --border: #e8e2d9;
+      --today-bg: #c0392b;
+      --today-text: #fff;
+      --other-month: #ccc;
+      --weekend: #c0392b;
+      --hover: #f5ede9;
+      --shadow: 0 4px 32px rgba(0,0,0,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .page-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(26px, 4vw, 42px);
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+      letter-spacing: -0.03em;
+      text-align: center;
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.6rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 5px solid transparent;
+      border-top-color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    select {
+      appearance: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 36px 9px 14px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-today {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-today:hover { background: var(--accent-dark); }
+    .btn-today:active { transform: scale(0.97); }
+
+    .btn-nav {
+      font-size: 18px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .btn-nav:hover { background: var(--hover); border-color: var(--accent); }
+
+    .calendar-wrap {
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      width: 100%;
+      max-width: 560px;
+      border: 1px solid var(--border);
+    }
+
+    .cal-header {
+      background: var(--accent);
+      padding: 1.4rem 1.8rem 1.2rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .cal-month-label {
+      font-family: 'Fraunces', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .cal-year-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.7);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .cal-header-right {
+      text-align: right;
+    }
+
+    .cal-today-badge {
+      font-size: 11px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .cal-body {
+      padding: 1.2rem 1.2rem 1.4rem;
+    }
+
+    .day-names {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      margin-bottom: 6px;
+    }
+
+    .day-name {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 6px 0;
+      color: var(--text-muted);
+    }
+
+    .day-name.weekend-label { color: var(--accent); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: default;
+      transition: background 0.12s;
+      position: relative;
+      user-select: none;
+    }
+
+    .day-cell.current-month:hover {
+      background: var(--hover);
+      cursor: pointer;
+    }
+
+    .day-cell.other-month {
+      color: var(--other-month);
+      font-weight: 400;
+    }
+
+    .day-cell.weekend.current-month {
+      color: var(--weekend);
+    }
+
+    .day-cell.today {
+      background: var(--today-bg);
+      color: var(--today-text);
+      font-weight: 700;
+      border-radius: 8px;
+    }
+
+    .day-cell.today:hover {
+      background: var(--accent-dark);
+    }
+
+    .day-cell.selected:not(.today) {
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 700;
+      outline: 1.5px solid var(--accent);
+    }
+
+    .dot {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .today .dot { background: #fff; }
+
+    .cal-footer {
+      border-top: 1px solid var(--border);
+      padding: 0.8rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .legend-dot.today-dot { background: var(--accent); }
+    .legend-dot.weekend-dot { border: 1.5px solid var(--accent); background: transparent; }
+    .legend-dot.selected-dot { background: var(--accent-light); border: 1.5px solid var(--accent); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .calendar-wrap { animation: fadeIn 0.3s ease; }
+
+    .selected-info {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="page-title">Calendar</h1>
+  <p class="page-sub">Select a month and year to navigate</p>
+
+  <div class="controls">
+    <button class="btn-nav" id="prevBtn" title="Previous month">&#8249;</button>
+
+    <div class="select-wrap">
+      <select id="monthSelect"></select>
+    </div>
+
+    <div class="select-wrap">
+      <select id="yearSelect"></select>
+    </div>
+
+    <button class="btn-today" onclick="goToToday()">Today</button>
+
+    <button class="btn-nav" id="nextBtn" title="Next month">&#8250;</button>
+  </div>
+
+  <div class="calendar-wrap">
+    <div class="cal-header">
+      <div>
+        <div class="cal-month-label" id="headerMonth"></div>
+        <div class="cal-year-label" id="headerYear"></div>
+      </div>
+      <div class="cal-header-right">
+        <span class="cal-today-badge" id="todayBadge"></span>
+      </div>
+    </div>
+
+    <div class="cal-body">
+      <div class="day-names">
+        <div class="day-name weekend-label">Sun</div>
+        <div class="day-name">Mon</div>
+        <div class="day-name">Tue</div>
+        <div class="day-name">Wed</div>
+        <div class="day-name">Thu</div>
+        <div class="day-name">Fri</div>
+        <div class="day-name weekend-label">Sat</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="cal-footer">
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot today-dot"></div> Today</div>
+        <div class="legend-item"><div class="legend-dot weekend-dot"></div> Weekend</div>
+        <div class="legend-item"><div class="legend-dot selected-dot"></div> Selected</div>
+      </div>
+      <div class="selected-info" id="selectedInfo"></div>
+    </div>
+  </div>
+
+  <script>
+    const months = [
+      "January","February","March","April","May","June",
+      "July","August","September","October","November","December"
+    ];
+
+    const today = new Date();
+    let currentYear  = today.getFullYear();
+    let currentMonth = today.getMonth();
+    let selectedDate = null;
+
+    const monthSelect = document.getElementById('monthSelect');
+    const yearSelect  = document.getElementById('yearSelect');
+
+    // Populate month combo box
+    months.forEach((m, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = m;
+      monthSelect.appendChild(opt);
+    });
+
+    // Populate year combo box (10 years back, 10 years forward)
+    for (let y = currentYear - 10; y <= currentYear + 10; y++) {
+      const opt = document.createElement('option');
+      opt.value = y;
+      opt.textContent = y;
+      yearSelect.appendChild(opt);
+    }
+
+    function syncSelects() {
+      monthSelect.value = currentMonth;
+      yearSelect.value  = currentYear;
+    }
+
+    function renderCalendar() {
+      syncSelects();
+
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+
+      document.getElementById('headerMonth').textContent = months[currentMonth];
+      document.getElementById('headerYear').textContent  = currentYear;
+
+      const todayStr = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+
+      document.getElementById('todayBadge').textContent =
+        (currentMonth === today.getMonth() && currentYear === today.getFullYear())
+          ? `Today is the ${today.getDate()}${ordinal(today.getDate())}`
+          : months[today.getMonth()] + ' ' + today.getFullYear();
+
+      const firstDay  = new Date(currentYear, currentMonth, 1).getDay();
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
+
+      // Fill leading days from previous month
+      for (let i = firstDay - 1; i >= 0; i--) {
+        addCell(prevMonthDays - i, false, false, false);
+      }
+
+      // Current month days
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${currentYear}-${currentMonth}-${d}`;
+        const isToday = dateStr === todayStr;
+        const isWeekend = (() => {
+          const dow = new Date(currentYear, currentMonth, d).getDay();
+          return dow === 0 || dow === 6;
+        })();
+        const isSelected = selectedDate &&
+          selectedDate.d === d &&
+          selectedDate.m === currentMonth &&
+          selectedDate.y === currentYear;
+
+        addCell(d, true, isToday, isWeekend, isSelected, d);
+      }
+
+      // Fill trailing days from next month
+      const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+      const trailing = totalCells - firstDay - daysInMonth;
+      for (let d = 1; d <= trailing; d++) {
+        addCell(d, false, false, false);
+      }
+    }
+
+    function addCell(day, isCurrent, isToday, isWeekend, isSelected, dayNum) {
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+      if (isCurrent)   cell.classList.add('current-month');
+      if (!isCurrent)  cell.classList.add('other-month');
+      if (isToday)     cell.classList.add('today');
+      if (isWeekend && isCurrent) cell.classList.add('weekend');
+      if (isSelected)  cell.classList.add('selected');
+      cell.textContent = day;
+
+      if (isToday) {
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        cell.appendChild(dot);
+      }
+
+      if (isCurrent) {
+        cell.addEventListener('click', () => selectDate(dayNum));
+      }
+
+      document.getElementById('calGrid').appendChild(cell);
+    }
+
+    function selectDate(day) {
+      selectedDate = { d: day, m: currentMonth, y: currentYear };
+      const dateObj = new Date(currentYear, currentMonth, day);
+      const label = dateObj.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('selectedInfo').textContent = label;
+      renderCalendar();
+    }
+
+    function ordinal(n) {
+      const s = ['th','st','nd','rd'];
+      const v = n % 100;
+      return s[(v-20)%10] || s[v] || s[0];
+    }
+
+    function goToToday() {
+      currentMonth = today.getMonth();
+      currentYear  = today.getFullYear();
+      selectedDate = null;
+      document.getElementById('selectedInfo').textContent = '';
+      renderCalendar();
+    }
+
+    monthSelect.addEventListener('change', () => {
+      currentMonth = parseInt(monthSelect.value);
+      renderCalendar();
+    });
+
+    yearSelect.addEventListener('change', () => {
+      currentYear = parseInt(yearSelect.value);
+      renderCalendar();
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      currentMonth--;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      renderCalendar();
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      currentMonth++;
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderCalendar();
+    });
+
+    renderCalendar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Window Launcher — JS Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #beceeb;
+      --surface: #f7f7f7;
+      --border: rgba(255,255,255,0.08);
+      --accent: #c8f060;
+      --accent-dim: rgba(200,240,96,0.12);
+      --text: #241c0b;
+      --text-muted: #888;
+      --card-radius: 16px;
+      --btn-radius: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(200,240,96,0.25);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 1.2rem;
+      display: inline-block;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 3rem;
+      max-width: 460px;
+      text-align: center;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 800px;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      padding: 1.4rem;
+      transition: border-color 0.2s, transform 0.18s;
+    }
+
+    .card:hover {
+      border-color: rgba(108, 43, 230, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .card-icon {
+      font-size: 24px;
+      margin-bottom: 0.8rem;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+      font-family: 'DM Mono', monospace;
+      font-weight: 400;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: var(--btn-radius);
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #e0c31e;
+    }
+
+    .btn-accent:hover { background: #ce258d; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover { background: rgba(10, 167, 101, 0.356); border-color: rgba(25, 0, 255, 0.2); }
+
+    .custom-section {
+      width: 100%;
+      max-width: 800px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      padding: 1.6rem;
+    }
+
+    .custom-section h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 80px 80px;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .form-row label, .form-row-url label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'DM Mono', monospace;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .form-row-url {
+      margin-bottom: 12px;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      background: rgba(1, 60, 99, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      border-color: rgba(200,240,96,0.5);
+    }
+
+    .log-box {
+      width: 100%;
+      max-width: 800px;
+      margin-top: 14px;
+    }
+
+    .log-header {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.08em;
+    }
+
+    #log {
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--accent);
+      min-height: 72px;
+      max-height: 140px;
+      overflow-y: auto;
+      line-height: 1.8;
+    }
+
+    .log-entry { opacity: 0.85; }
+    .log-entry::before { content: '> '; opacity: 0.4; }
+
+    .divider {
+      width: 100%;
+      max-width: 800px;
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card { animation: fadeIn 0.4s ease both; }
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.12s; }
+    .card:nth-child(3) { animation-delay: 0.19s; }
+    .card:nth-child(4) { animation-delay: 0.26s; }
+  </style>
+</head>
+<body>
+
+  <div class="tag">window.open() — JavaScript Demo</div>
+  <h1>Open a <span>New Window</span><br>with JavaScript</h1>
+  <p class="subtitle">Explore different ways to launch windows and tabs using the native <code style="color:var(--accent)">window.open()</code> API.</p>
+
+  <div class="grid">
+
+    <!-- 1. New Tab -->
+    <div class="card">
+      <div class="card-icon">🗂️</div>
+      <h3>New tab</h3>
+      <p>window.open(url, '_blank')</p>
+      <button class="btn btn-accent" onclick="openNewTab()">Open tab ↗</button>
+    </div>
+
+    <!-- 2. Popup window -->
+    <div class="card">
+      <div class="card-icon">🪟</div>
+      <h3>Popup window</h3>
+      <p>window.open(url, 'popup', 'width=500,height=400')</p>
+      <button class="btn btn-accent" onclick="openPopup()">Open popup ↗</button>
+    </div>
+
+    <!-- 3. Same window -->
+    <div class="card">
+      <div class="card-icon">🔁</div>
+      <h3>Same window</h3>
+      <p>window.open(url, '_self')</p>
+      <button class="btn btn-outline" onclick="openSameWindow()">Replace page →</button>
+    </div>
+
+    <!-- 4. Named window -->
+    <div class="card">
+      <div class="card-icon">🏷️</div>
+      <h3>Named window</h3>
+      <p>window.open(url, 'myWindow')</p>
+      <button class="btn btn-accent" onclick="openNamed()">Open named ↗</button>
+    </div>
+
+  </div>
+
+  <!-- Custom launcher -->
+  <div class="custom-section">
+    <h2>⚙️ Custom window launcher</h2>
+    <div class="form-row-url">
+      <label>URL to open</label>
+      <input type="text" id="customUrl" value="https://example.com" placeholder="https://...">
+    </div>
+    <div class="form-row">
+      <div>
+        <label>Target</label>
+        <input type="text" id="customTarget" value="_blank" placeholder="_blank / _self / name">
+      </div>
+      <div>
+        <label>Width (px)</label>
+        <input type="number" id="customWidth" value="600" min="100" max="2000">
+      </div>
+      <div>
+        <label>Height (px)</label>
+        <input type="number" id="customHeight" value="450" min="100" max="2000">
+      </div>
+    </div>
+    <button class="btn btn-accent" onclick="openCustom()">Launch window ↗</button>
+  </div>
+
+  <hr class="divider">
+
+  <div class="log-box">
+    <div class="log-header">// CONSOLE LOG</div>
+    <div id="log"><span style="opacity:0.3">Waiting for actions…</span></div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('log');
+
+    function addLog(msg) {
+      logEl.innerHTML = '';
+      const now = new Date().toLocaleTimeString();
+      const line = document.createElement('div');
+      line.className = 'log-entry';
+      line.textContent = `[${now}] ${msg}`;
+      logEl.appendChild(line);
+    }
+
+    function openNewTab() {
+      const w = window.open('https://example.com', '_blank');
+      addLog("window.open('https://example.com', '_blank') — opened new tab");
+    }
+
+    function openPopup() {
+      const features = 'width=500,height=400,top=100,left=200,resizable=yes,scrollbars=yes';
+      const w = window.open('https://example.com', 'popupWindow', features);
+      addLog(`window.open('https://example.com', 'popupWindow', '${features}')`);
+    }
+
+    function openSameWindow() {
+      addLog("window.open('https://example.com', '_self') — replacing current page…");
+      setTimeout(() => {
+        window.open('https://example.com', '_self');
+      }, 600);
+    }
+
+    function openNamed() {
+      const w = window.open('https://example.com', 'myNamedWindow', 'width=700,height=500');
+      addLog("window.open('https://example.com', 'myNamedWindow') — reuses same named window");
+    }
+
+    function openCustom() {
+      const url    = document.getElementById('customUrl').value.trim() || 'https://example.com';
+      const target = document.getElementById('customTarget').value.trim() || '_blank';
+      const width  = parseInt(document.getElementById('customWidth').value) || 600;
+      const height = parseInt(document.getElementById('customHeight').value) || 450;
+
+      const features = `width=${width},height=${height},top=80,left=120,resizable=yes,scrollbars=yes`;
+      const w = window.open(url, target, target === '_blank' || target === '_self' ? undefined : features);
+      addLog(`window.open('${url}', '${target}', '${features}')`);
+    }
+  </script>
+
+</body>
+</html>
