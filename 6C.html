@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ABC.COM</title>
+</head>
+<body>
+
+    <h2>Welcome to ABC.COM</h2>
+
+    <p>
+       ABC is company started Mr A.A.Khan, which run around the history of old nations and geopolitics" 
+    </p>
+
+    <form action="6B.html" method="get">
+        <input type="hidden" name="username" id="username">
+
+        <input type="submit" value="Next">
+    </form>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const name = params.get("username");
+
+        document.getElementById("username").value = name;
+    </script>
+
+</body>
+</html>
